@@ -6,9 +6,20 @@ import { GlobalHelperModule } from './shared/global-helpers/global-helper.module
 import { UtilsModule } from './shared/utils/utils.module';
 import { CategoriesModule } from './categories/categories.module';
 import { GlobalHelpersService } from './shared/global-helpers/global-helpers.service';
+import { ConfigModule } from '@nestjs/config';
+import { PrismaModule } from './shared/db/prisma/prisma.module';
+import { AuthModule } from './auth/auth.module';
 
 @Module({
-  imports: [CustomersModule, GlobalHelperModule, UtilsModule, CategoriesModule],
+  imports: [
+    ConfigModule.forRoot(),
+    CustomersModule,
+    GlobalHelperModule,
+    UtilsModule,
+    CategoriesModule,
+    PrismaModule,
+    AuthModule,
+  ],
   controllers: [AppController],
   providers: [AppService, GlobalHelpersService],
 })

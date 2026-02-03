@@ -6,8 +6,8 @@ export class AppController {
   constructor(private readonly appService: AppService) {}
 
   @Get()
-  getAPIHome(): string {
-    return 'Nest API is running';
+  getAPIHome(){
+    return {message: 'Nest API is running version: ' + process.env.API_VERSION};
   }
 
   @Get('/hello')
