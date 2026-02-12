@@ -3,10 +3,14 @@ import { hash, genSalt, compare } from 'bcrypt'
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { PrismaService } from 'src/shared/db/prisma/prisma.service';
+import { JwtService } from '@nestjs/jwt';
 
 @Injectable()
 export class AuthService {
-    constructor(private readonly prismaService: PrismaService){}
+    constructor(
+        private readonly prismaService: PrismaService,
+        private jwtService: JwtService
+    ){}
 
     async register(registerDto: RegisterDto){
         try {
@@ -40,6 +44,40 @@ export class AuthService {
         if(!isValid){
             throw new UnauthorizedException('รหัสผ่านไม่ถูกต้อง')
         }
-        return { message: 'login success and gen token' };
+
+        const payload = {
+            user_id: user.id,
+            user_permission: user.permission
+        }
+        const token = await this.jwtService.signAsync(
+            payload,
+            { secret: process.env.JWT_SECRET }
+        );
+
+        const tokenDecode = this.jwtService.decode(token);
+
+        return {
+            access_token: token,
+            expired_in: tokenDecode['exp']
+        };
+    }
+
+    async getProfile(id: number){
+        const user = this.prismaService.user.findUnique({
+            select: {
+                id: true,
+                name: true,
+                email: true,
+                permission: true,
+                Profile: {
+                    select: {
+                        bio: true
+                    }
+                }
+            },
+            where: { id: id }
+        });
+
+        return user;
     }
 }

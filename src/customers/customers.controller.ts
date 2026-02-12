@@ -1,6 +1,8 @@
-import { Controller, Get, HttpCode, Version } from '@nestjs/common';
+import { Controller, Get, HttpCode, UseGuards, Version } from '@nestjs/common';
 import { UtilsService } from 'src/shared/utils/utils.service';
 import { GlobalHelpersService } from 'src/shared/global-helpers/global-helpers.service';
+import { JwtAuthGuard } from 'src/auth/jwt-auth.guard';
+import { JwtAdminGuard } from 'src/auth/jwt-admin.guard';
 
 @Controller({
     version: '1',
@@ -26,12 +28,14 @@ export class CustomersController {
         return 'findAll V2 Customers';
     }
 
+    @UseGuards(JwtAuthGuard)
     @Get('getdate')
     @HttpCode(200)
     getServerDate() {
         return this.utilsService.getServerDate();
     }
 
+    @UseGuards(JwtAdminGuard)
     @Get('getthaidate')
     @HttpCode(200)
     getThaiDate() {

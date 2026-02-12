@@ -1,7 +1,8 @@
-import { Controller, HttpCode, Post, Body    } from '@nestjs/common';
+import { Controller, HttpCode, Post, Body, UseGuards, Get, Request } from '@nestjs/common';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { AuthService } from './auth.service';
+import { JwtAuthGuard } from './jwt-auth.guard';
 
 @Controller({
     version: '1',
@@ -17,7 +18,15 @@ export class AuthController {
     }
 
     @Post('login')
+    @HttpCode(200)
     login(@Body() loginDto: LoginDto) {
         return this.authService.login(loginDto);
+    }
+
+    @UseGuards(JwtAuthGuard)
+    @Get('profile')
+    async getProfile(@Request() req: any) {
+        const user = await this.authService.getProfile(req.user.user_id);
+        return user;
     }
 }
